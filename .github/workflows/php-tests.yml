@@ -29,3 +29,8 @@ jobs:
         run: php artisan route:list --path=api
       - name: Feature tests
         run: php artisan test --colors=never --display-warnings --fail-on-warning
+      - name: Smoke test Laravel production optimization
+        run: |
+          php artisan optimize
+          php artisan optimize:clear
+
