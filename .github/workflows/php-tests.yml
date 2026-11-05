@@ -1,0 +1,29 @@
+name: Laravel source and feature tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, pdo_sqlite, sqlite3, pdo_mysql, intl, fileinfo, zip
+          coverage: none
+          tools: composer:v2
+      - name: Static preflight
+        run: bash scripts/preflight.sh
+      - name: Composer manifest
+        run: composer validate --no-check-publish
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Laravel route registration
+        run: php artisan route:list --path=api
+      - name: Feature tests
+        run: php artisan test --colors=never
