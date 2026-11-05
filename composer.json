@@ -1,1 +1,52 @@
-{"name":"mavvix/backend","description":"Private Mavvix Laravel CRM and authenticated lead intake","type":"project","license":"proprietary","require":{"php":"^8.3","laravel/framework":"^13.0","filament/filament":"^5.0","laravel/tinker":"^3.0"},"require-dev":{"fakerphp/faker":"^1.24","nunomaduro/collision":"^8.0","phpunit/phpunit":"^12.0","laravel/pint":"^1.0"},"autoload":{"psr-4":{"App\\":"app/","Database\\Factories\\":"database/factories/","Database\\Seeders\\":"database/seeders/"}},"autoload-dev":{"psr-4":{"Tests\\":"tests/"}},"scripts":{"post-autoload-dump":["Illuminate\\Foundation\\ComposerScripts::postAutoloadDump","@php artisan package:discover --ansi"],"post-create-project-cmd":["@php -r \"file_exists('.env') || copy('.env.example', '.env');\"","@php artisan key:generate --ansi"],"test":"@php artisan test"},"config":{"optimize-autoloader":true,"preferred-install":"dist","sort-packages":true,"allow-plugins":{"php-http/discovery":true}},"minimum-stability":"stable","prefer-stable":true}
+{
+  "name": "mavvix/backend",
+  "description": "Private Mavvix Laravel CRM and authenticated lead intake",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.3",
+    "laravel/framework": "^13.0",
+    "filament/filament": "^5.0",
+    "laravel/tinker": "^3.0"
+  },
+  "require-dev": {
+    "fakerphp/faker": "^1.24",
+    "nunomaduro/collision": "^8.0",
+    "phpunit/phpunit": "^12.0",
+    "laravel/pint": "^1.0",
+    "mockery/mockery": "^1.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
+    ],
+    "post-create-project-cmd": [
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+      "@php artisan key:generate --ansi"
+    ],
+    "test": "@php artisan test"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
