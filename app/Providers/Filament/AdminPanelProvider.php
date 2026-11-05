@@ -19,6 +19,8 @@ class AdminPanelProvider extends PanelProvider {
  public function panel(Panel $panel):Panel {
   return $panel->default()->id('admin')->path('admin')->login()
    ->brandName('Mavvix Backend')->profile()
+   ->brandLogo(asset('brand/logo-light.png'))->darkModeBrandLogo(asset('brand/logo-dark.png'))
+   ->brandLogoHeight('2.5rem')->favicon(asset('brand/icon-192.png'))
    ->colors(['primary'=>Color::Blue])
    ->multiFactorAuthentication([AppAuthentication::make()->recoverable()],isRequired:true)
    ->discoverResources(in:app_path('Filament/Resources'),for:'App\\Filament\\Resources')
