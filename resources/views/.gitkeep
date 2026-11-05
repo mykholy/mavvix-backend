@@ -1,0 +1,1 @@
+# Keep this directory in Git. Laravel view:cache requires resources/views to exist even when all views come from Filament packages.
