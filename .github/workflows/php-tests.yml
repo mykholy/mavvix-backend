@@ -26,4 +26,4 @@ jobs:
       - name: Laravel route registration
         run: php artisan route:list --path=api
       - name: Feature tests
-        run: php artisan test --colors=never
+        run: php artisan test --colors=never --display-warnings
