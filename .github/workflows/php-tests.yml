@@ -24,7 +24,10 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Prepare ignored test environment
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          # CI has no MySQL server. Use non-persistent cache only for the optimization smoke test.
+          sed -i 's/^CACHE_STORE=database$/CACHE_STORE=array/' .env
       - name: Laravel route registration
         run: php artisan route:list --path=api
       - name: Feature tests
