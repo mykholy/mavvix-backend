@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -23,7 +23,9 @@ jobs:
         run: composer validate --no-check-publish
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare ignored test environment
+        run: cp .env.example .env
       - name: Laravel route registration
         run: php artisan route:list --path=api
       - name: Feature tests
-        run: php artisan test --colors=never --display-warnings
+        run: php artisan test --colors=never --display-warnings --fail-on-warning
