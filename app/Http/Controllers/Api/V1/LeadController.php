@@ -26,9 +26,9 @@ class LeadController extends Controller {
   $extra=$type==='contact'?[
    'data.phone'=>'required|string|min:6|max:32','data.email'=>'sometimes|nullable|email|max:150',
    'data.requestedService'=>'required|string|min:2|max:140','data.description'=>'required|string|min:10|max:3000',
-   'data.businessType'=>'sometimes|string|max:140','data.currentLink'=>'sometimes|string|max:300',
-   'data.budget'=>'sometimes|string|max:100','data.contentReady'=>'sometimes|string|max:100',
-   'data.startTime'=>'sometimes|string|max:100','data.preferredContact'=>'sometimes|string|max:100',
+   'data.businessType'=>'sometimes|nullable|string|max:140','data.currentLink'=>'sometimes|nullable|string|max:300',
+   'data.budget'=>'sometimes|nullable|string|max:100','data.contentReady'=>'sometimes|nullable|string|max:100',
+   'data.startTime'=>'sometimes|nullable|string|max:100','data.preferredContact'=>'sometimes|nullable|string|max:100',
   ]:[
    'data.agency'=>'required|string|min:2|max:120','data.email'=>'required|email|max:150',
    'data.website'=>'sometimes|nullable|url|max:200','data.need'=>'required|string|min:2|max:160',
