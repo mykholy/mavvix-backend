@@ -43,5 +43,21 @@ class LeadApiTest extends TestCase {
   $this->sendLead(['type'=>'contact','data'=>['name'=>'x']],(string)Str::uuid())->assertUnprocessable();
   $this->assertSame(0,Lead::count());
  }
+ public function test_optional_contact_fields_accept_empty_strings_and_null():void {
+  $payload=$this->payload();
+  $payload['data']+=['businessType'=>'','currentLink'=>'','budget'=>null,'contentReady'=>'','startTime'=>null,'preferredContact'=>''];
+  $key=(string)Str::uuid();
+  $first=$this->sendLead($payload,$key)->assertCreated();
+  $this->sendLead($payload,$key)->assertOk()->assertJsonPath('requestId',$first->json('requestId'))->assertJsonPath('duplicate',true);
+  $this->assertSame(1,Lead::count());
+  foreach(['businessType','currentLink','budget','contentReady','startTime','preferredContact'] as $field)$this->assertNull(Lead::firstOrFail()->data[$field]);
+ }
+ public function test_optional_fields_still_reject_non_strings_and_oversize_values():void {
+  $payload=$this->payload();$payload['data']['businessType']=['invalid'];
+  $this->sendLead($payload,(string)Str::uuid())->assertUnprocessable()->assertJsonValidationErrors('data.businessType');
+  $payload=$this->payload();$payload['data']['budget']=str_repeat('a',101);
+  $this->sendLead($payload,(string)Str::uuid())->assertUnprocessable()->assertJsonValidationErrors('data.budget');
+  $this->assertSame(0,Lead::count());
+ }
  public function test_health_checks_database():void {$this->getJson('/api/v1/health')->assertOk()->assertJsonPath('ok',true);}
 }
