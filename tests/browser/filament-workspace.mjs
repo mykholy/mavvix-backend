@@ -31,9 +31,11 @@ try{
    const otp=page.locator('input[autocomplete="one-time-code"],input[id$=".code"],input[name="code"]').first();
    await otp.waitFor({state:"visible",timeout:15000});
    if(Date.now()%30000>24000)await sleep(7000);
+   const authenticated=page.waitForURL(u=>u.pathname==="/admin",{timeout:20000});
    await otp.fill(code(secrets[width]));
-   await page.locator('form button[type="submit"]').first().click();
-   await page.waitForURL(u=>u.pathname==="/admin",{timeout:20000});
+   // Filament's OTP input submits automatically when the code is complete.
+   // Never click a generic submit button after navigation.
+   await authenticated;
    await page.getByText("عملاء الخدمات",{exact:true}).waitFor();
    await page.getByText("ليست إيرادات محصلة",{exact:false}).waitFor();
    await page.evaluate(()=>document.fonts.ready);
@@ -46,6 +48,6 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Lead table page overflow");
    await page.screenshot({path:out+"/referrals-"+width+".png",animations:"disabled",fullPage:true});
    console.log("PASS genuine password + TOTP, dashboard and filtered referral queue "+width);
-  }finally{await ctx.close();}
+  }catch(error){await page.screenshot({path:out+'/failure-'+width+'.png',animations:'disabled'});console.error('Fixture failure',width,new URL(page.url()).pathname);throw error;}finally{await ctx.close();}
  }
 }finally{await browser.close();}
