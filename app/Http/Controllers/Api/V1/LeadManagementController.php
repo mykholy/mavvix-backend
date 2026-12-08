@@ -11,9 +11,11 @@ class LeadManagementController extends Controller {
  public function index(Request $request):JsonResponse {
   $valid=$request->validate([
    'status'=>['sometimes',Rule::in(['new','contacted','qualified','booked','won','lost'])],
+   'kind'=>['sometimes',Rule::in(['customer','referral','agency'])],
    'page'=>'sometimes|integer|min:1|max:2000','per_page'=>'sometimes|integer|min:1|max:50'
   ]);
   $rows=Lead::query()->when(isset($valid['status']),fn($query)=>$query->where('status',$valid['status']))
+   ->when(isset($valid['kind']),fn($query)=>$query->segment($valid['kind']))
    ->orderByDesc('created_at')->orderByDesc('id')->paginate((int)($valid['per_page']??25));
   return response()->json($rows,200,['Cache-Control'=>'private, no-store']);
  }
@@ -44,6 +46,7 @@ class LeadManagementController extends Controller {
    'ok'=>true,'total'=>Lead::count(),
    'last30Days'=>Lead::where('created_at','>=',now()->subDays(30))->count(),
    'byStatus'=>Lead::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total','status'),
+   'byKind'=>collect(['customer','referral','agency'])->mapWithKeys(fn(string $kind)=>[$kind=>Lead::query()->segment($kind)->count()]),
    'byType'=>Lead::selectRaw('lead_type, count(*) as total')->groupBy('lead_type')->pluck('total','lead_type')
   ],200,['Cache-Control'=>'private, no-store']);
  }
