@@ -54,4 +54,4 @@ Restore the old Next.js `LEADS_STORAGE` and provider env without destroying any 
 
 ## Compatibility notes
 
-CI tests use SQLite in memory; MySQL production behavior including transaction locking must be checked in a staging database. The initial source does not include a committed `composer.lock`; resolve and commit the lock after a successful Composer install before production release. No secret or customer data may be committed.
+CI tests use SQLite in memory; MySQL production behavior including transaction locking must be checked in a staging database. A verified `composer.lock` is committed; install from it, never resolve new versions on production. Run `composer validate --strict`, `composer audit --locked --no-dev` and the full test suite before deployment. Verify the target PHP platform with `composer check-platform-reqs --no-dev`. No secret or customer data may be committed.
