@@ -1,0 +1,65 @@
+name: Filament authenticated browser QA
+on:
+  pull_request:
+    paths:
+      - 'app/Filament/**'
+      - 'app/Models/**'
+      - 'tests/browser/**'
+      - '.github/workflows/filament-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_URL: http://127.0.0.1:4184
+      APP_DEBUG: 'false'
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: 'false'
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, zip, bcmath
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Prepare isolated fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/mavvix-filament-qa"
+          touch "$RUNNER_TEMP/mavvix-filament-qa/db.sqlite"
+          echo "DB_DATABASE=$RUNNER_TEMP/mavvix-filament-qa/db.sqlite" >> "$GITHUB_ENV"
+          mkdir -p storage/framework/{cache/data,sessions,views}
+      - run: |
+          php artisan migrate --force
+          php artisan filament:assets
+          php tests/browser/seed-workspace.php
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/mavvix-browser" --no-save --package-lock=false playwright@1.56.1
+          mkdir -p node_modules
+          ln -s "$RUNNER_TEMP/mavvix-browser/node_modules/playwright" node_modules/playwright
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Exercise real local MFA and workspace
+        run: |
+          set -euo pipefail
+          php artisan serve --host=127.0.0.1 --port=4184 > "$RUNNER_TEMP/filament-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          node tests/browser/filament-workspace.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filament-workspace-fixture-screenshots
+          path: artifacts/filament-workspace/
+          retention-days: 7
+          if-no-files-found: warn
