@@ -37,12 +37,20 @@ try{
    // Never click a generic submit button after navigation.
    await authenticated;
    await page.getByText("عملاء الخدمات",{exact:true}).waitFor();
+   await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="/brand/logo-"]')).some(img=>img.getClientRects().length&&img.complete&&img.naturalWidth>0));
    await page.getByText("ليست إيرادات محصلة",{exact:false}).waitFor();
    await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Dashboard horizontal overflow");
    await page.screenshot({path:out+"/dashboard-"+width+".png",animations:"disabled",fullPage:true});
-   await page.getByText("مسوقون بالعمولة",{exact:true}).click();
-   await page.getByText("Fixture Referral",{exact:true}).waitFor();
+   const link=page.getByText("مسوقون بالعمولة",{exact:true});
+   const href=await link.evaluate(el=>el.closest("a")?.href);
+   assert.equal(new URL(href).searchParams.get("filters[kind][value]"),"referral");
+   await link.click();
+   await page.waitForURL(u=>u.pathname==="/admin/leads"&&u.searchParams.get("filters[kind][value]")==="referral");
+   const referral=page.getByText("Fixture Referral",{exact:true});
+   await referral.waitFor({state:"visible"});
+   const bounds=await referral.boundingBox();
+   assert.ok(bounds&&bounds.x>=-1&&bounds.x+bounds.width<=width+2,"Customer name must be inside viewport");
    assert.equal(await page.getByText("Fixture Customer",{exact:true}).count(),0);
    assert.equal(await page.getByText("Fixture Agency",{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Lead table page overflow");
