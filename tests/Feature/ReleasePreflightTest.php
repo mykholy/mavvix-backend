@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 final class ReleasePreflightTest extends TestCase
@@ -35,11 +36,15 @@ final class ReleasePreflightTest extends TestCase
             'mavvix.management_token_sha256' => str_repeat('b', 64),
         ]);
         try {
-            $command = $this->artisan('mavvix:release-preflight')->expectsOutput('PASS: separate token digests');
+            $code = Artisan::call('mavvix:release-preflight');
+            $output = Artisan::output();
+            $this->assertStringContainsString('PASS: separate token digests', $output);
             if ($driver === 'mysql') {
-                $command->expectsOutput('PASS: MySQL connectivity and required schema columns.')->assertExitCode(0);
+                $this->assertSame(0, $code, $output);
+                $this->assertStringContainsString('PASS: MySQL connectivity and required schema columns.', $output);
             } else {
-                $command->expectsOutput('FAIL: MySQL configured')->assertExitCode(1);
+                $this->assertSame(1, $code, $output);
+                $this->assertStringContainsString('FAIL: MySQL configured', $output);
             }
         } finally {
             $this->app->instance('env', 'testing');
