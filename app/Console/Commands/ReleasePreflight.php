@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 final class ReleasePreflight extends Command
@@ -41,10 +40,26 @@ final class ReleasePreflight extends Command
         }
 
         try {
-            $mysql = DB::connection()->getPdo()->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'mysql';
-            if (!$mysql || !Schema::hasColumns('mavvix_leads', ['id','request_key','payload_hash','lead_type','data','actor_hash','status']) || !Schema::hasColumns('lead_activities', ['lead_id','action','from_status','to_status']) || !Schema::hasColumns('users', ['id','email','is_admin','is_active'])) {
-                $this->error('FAIL: MySQL driver or required schema.');
+            $connection = DB::connection();
+            if ($connection->getPdo()->getAttribute(\PDO::ATTR_DRIVER_NAME) !== 'mysql') {
+                $this->error('FAIL: Actual PDO driver is not MySQL.');
                 return self::FAILURE;
+            }
+            $schema = $connection->getSchemaBuilder();
+            $required = [
+                'mavvix_leads' => ['id','request_key','payload_hash','lead_type','data','actor_hash','status'],
+                'lead_activities' => ['lead_id','action','from_status','to_status'],
+                'lead_rate_limits' => ['key','attempts','expires_at'],
+                'users' => ['id','email','is_admin','is_active','app_authentication_secret'],
+            ];
+            if (config('session.driver') === 'database') {
+                $required['sessions'] = ['id','payload','last_activity'];
+            }
+            foreach ($required as $table => $columns) {
+                if (!$schema->hasColumns($table, $columns)) {
+                    $this->error('FAIL: Required schema: '.$table);
+                    return self::FAILURE;
+                }
             }
         } catch (Throwable) {
             $this->error('FAIL: Database connectivity or schema inspection. Details withheld.');
