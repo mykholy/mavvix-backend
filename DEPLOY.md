@@ -1,6 +1,6 @@
 # Deploy Mavvix Backend to dash.mavvix.com (Hostinger)
 
-**Release gate:** The source has been committed to a private GitHub repo; it is not yet deployed. Public `mavvix.com` should not be switched away from the existing lead provider until a full acceptance test passes.
+**Release gate:** The source repository is currently public. Deployment and live acceptance are not yet verified. Public `mavvix.com` should not be switched away from the existing lead provider until a full acceptance test passes.
 
 ## Environment prerequisites
 
@@ -13,13 +13,14 @@
 
 ```bash
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-cp .env.example .env
-php artisan key:generate
+# First installation only: never overwrite an existing .env or regenerate an existing APP_KEY.
+test ! -e .env && cp .env.example .env && php artisan key:generate
 # Fill .env with the real DB configuration, APP_URL, and SHA256 token digests.
 php artisan migrate --force
 php artisan filament:assets
 php artisan optimize
 php artisan mavvix:health
+php artisan mavvix:release-preflight
 php artisan mavvix:admin
 ```
 
@@ -54,4 +55,4 @@ Restore the old Next.js `LEADS_STORAGE` and provider env without destroying any 
 
 ## Compatibility notes
 
-CI tests use SQLite in memory; MySQL production behavior including transaction locking must be checked in a staging database. A verified `composer.lock` is committed; install from it, never resolve new versions on production. Run `composer validate --strict`, `composer audit --locked --no-dev` and the full test suite before deployment. Verify the target PHP platform with `composer check-platform-reqs --no-dev`. No secret or customer data may be committed.
+CI exercises SQLite and MySQL 8.4; production behavior and concurrency must still be checked on the intended host. The read-only preflight command validates configuration and required schema columns, not live intake, pending migrations or backup readiness. A verified `composer.lock` is committed; install from it, never resolve new versions on production. Run `composer validate --strict`, `composer audit --locked --no-dev` and the full test suite before deployment. Verify the target PHP platform with `composer check-platform-reqs --no-dev`. No secret or customer data may be committed.
