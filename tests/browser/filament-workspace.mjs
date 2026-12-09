@@ -40,6 +40,9 @@ try{
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="/brand/logo-"]')).some(img=>img.getClientRects().length&&img.complete&&img.naturalWidth>0));
    await page.getByText("ليست إيرادات محصلة",{exact:false}).waitFor();
    await page.evaluate(()=>document.fonts.ready);
+   await page.waitForFunction(()=>Array.from(document.images).some(img=>img.src.endsWith("/brand/account-avatar.svg")&&img.complete&&img.naturalWidth>0&&img.getClientRects().length));
+   await page.waitForFunction(()=>Array.from(document.images).filter(img=>img.getClientRects().length&&getComputedStyle(img).visibility!=="hidden").every(img=>img.complete&&img.naturalWidth>0));
+   assert.equal(await page.locator('img[src*="ui-avatars.com"]').count(),0,"No external avatar request");
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Dashboard horizontal overflow");
    await page.screenshot({path:out+"/dashboard-"+width+".png",animations:"disabled",fullPage:true});
    const link=page.getByText("مسوقون بالعمولة",{exact:true});
@@ -54,6 +57,7 @@ try{
    assert.equal(await page.getByText("Fixture Customer",{exact:true}).count(),0);
    assert.equal(await page.getByText("Fixture Agency",{exact:true}).count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Lead table page overflow");
+   await page.waitForFunction(()=>Array.from(document.images).filter(img=>img.getClientRects().length&&getComputedStyle(img).visibility!=="hidden").every(img=>img.complete&&img.naturalWidth>0));
    await page.screenshot({path:out+"/referrals-"+width+".png",animations:"disabled",fullPage:true});
    console.log("PASS genuine password + TOTP, dashboard and filtered referral queue "+width);
   }catch(error){await page.screenshot({path:out+'/failure-'+width+'.png',animations:'disabled'});console.error('Fixture failure',width,new URL(page.url()).pathname);throw error;}finally{await ctx.close();}
