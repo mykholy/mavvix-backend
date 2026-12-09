@@ -39,4 +39,4 @@ jobs:
       - run: |
           cp .env.example .env
           mkdir -p storage/framework/{cache/data,sessions,views}
-          php artisan test --configuration=phpunit.mysql.xml --fail-on-warning
+          vendor/bin/phpunit --configuration phpunit.mysql.xml --fail-on-warning
