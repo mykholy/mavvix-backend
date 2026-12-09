@@ -20,6 +20,7 @@ class AdminPanelProvider extends PanelProvider {
   return $panel->default()->id('admin')->path('admin')->login()
    ->brandName('Mavvix Software')->profile()
    ->brandLogo('/brand/logo-light.png')->darkModeBrandLogo('/brand/logo-dark.png')
+   ->defaultAvatarProvider(\App\Filament\AvatarProviders\LocalAccountAvatar::class)
    ->brandLogoHeight('2.5rem')->favicon('/brand/icon-192.png')
    ->colors(['primary'=>Color::Blue])
    ->multiFactorAuthentication([AppAuthentication::make()->recoverable()],isRequired:true)
