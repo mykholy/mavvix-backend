@@ -39,4 +39,4 @@ jobs:
       - run: |
           cp .env.example .env
           mkdir -p storage/framework/{cache/data,sessions,views}
-          vendor/bin/phpunit --configuration phpunit.mysql.xml --fail-on-warning
+          MAVVIX_EXPECTED_TEST_DRIVER=mysql vendor/bin/phpunit --configuration phpunit.mysql.xml --fail-on-warning
