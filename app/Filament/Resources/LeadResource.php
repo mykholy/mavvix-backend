@@ -38,19 +38,19 @@ class LeadResource extends Resource {
   ]);
  }
  public static function table(Table $table):Table {
-  return $table->defaultSort('created_at','desc')->columns([
-    TextColumn::make('id')->label('الرقم')->searchable()->copyable(),
-    TextColumn::make('data.name')->label('العميل')->searchable(),
+  return $table->stackedOnMobile()->defaultSort('created_at','desc')->columns([
+    TextColumn::make('data.name')->label('العميل')->searchable()->wrap(),
     TextColumn::make('data.phone')->label('الهاتف')->searchable(),
     TextColumn::make('segment')->label('نوع الفرصة')->state(fn(Lead $record):string=>$record->segment())->badge()
      ->formatStateUsing(fn(string $state):string=>match($state){'agency'=>'وكالة','referral'=>'مسوق بالعمولة',default=>'عميل خدمات'})
      ->color(fn(string $state):string=>match($state){'agency'=>'info','referral'=>'warning',default=>'success'}),
     TextColumn::make('data.requestedService')->label('الخدمة المطلوبة')->limit(36)->placeholder('—')->toggleable(),
     TextColumn::make('data.email')->label('البريد')->limit(28)->toggleable(isToggledHiddenByDefault:true),
-    TextColumn::make('status')->label('الحالة')->badge()->color(fn(string $state):string => match($state){
+    TextColumn::make('status')->label('الحالة')->badge()->formatStateUsing(fn(string $state):string=>match($state){'new'=>'جديد','contacted'=>'تم التواصل','qualified'=>'مؤهل','booked'=>'تم الحجز','won'=>'تم الاتفاق','lost'=>'مفقود',default=>$state})->color(fn(string $state):string => match($state){
       'won'=>'success','lost'=>'danger','new'=>'warning',default=>'info'
     }),
-    TextColumn::make('created_at')->label('التاريخ')->dateTime('Y-m-d H:i')->sortable()
+    TextColumn::make('created_at')->label('التاريخ')->dateTime('Y-m-d H:i')->sortable(),
+    TextColumn::make('id')->label('رقم الطلب')->searchable()->copyable()->limit(12)->tooltip(fn(Lead $record):string=>$record->id)->toggleable(isToggledHiddenByDefault:true)
    ])->filters([SelectFilter::make('kind')->label('نوع الفرصة')->options([
     'customer'=>'عملاء الخدمات','referral'=>'مسوقون بالعمولة','agency'=>'شركاء الوكالات'
    ])->query(fn(Builder $query,array $data):Builder=>filled($data['value']??null)?$query->segment($data['value']):$query),
