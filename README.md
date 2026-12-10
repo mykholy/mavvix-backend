@@ -39,7 +39,7 @@ Generate *two different* secrets locally using `openssl rand -hex 32`. Store onl
 POST /api/v1/leads
 Authorization: Bearer <private-ingest-secret>
 Content-Type: application/json
-Idempotency-Key: 67d78628-5ccf-4898-92b1-61a4f4eebf80
+Idempotency-Key: <uuid-v4-for-this-request>
 X-Mavvix-Actor: <64-char-hex-verified-actor-hash>
 
 {"type":"contact","data":{"locale":"ar","name":"Test Customer","phone":"01000000000","requestedService":"WhatsApp Automation","description":"This is only a staging test lead."}}
