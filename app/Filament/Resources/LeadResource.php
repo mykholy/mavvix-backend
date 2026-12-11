@@ -8,6 +8,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -21,21 +22,55 @@ class LeadResource extends Resource {
  protected static ?int $navigationSort=1;
  public static function form(Schema $schema):Schema {
   return $schema->components([
-   TextInput::make('id')->label('رقم الطلب')->disabled()->dehydrated(false),
-   TextInput::make('data.name')->label('الاسم')->disabled()->dehydrated(false),
-   TextInput::make('data.phone')->label('الهاتف')->disabled()->dehydrated(false),
-   TextInput::make('data.email')->label('البريد')->disabled()->dehydrated(false),
-   TextInput::make('data.requestedService')->label('الخدمة المطلوبة')->disabled()->dehydrated(false),
-   TextInput::make('data.businessType')->label('النشاط')->disabled()->dehydrated(false),
-   TextInput::make('data.budget')->label('الميزانية')->disabled()->dehydrated(false),
-   TextInput::make('data.startTime')->label('موعد البدء')->disabled()->dehydrated(false),
-   Textarea::make('data.description')->label('الوصف')->disabled()->dehydrated(false),
-   Textarea::make('data.brief')->label('وصف الشراكة')->disabled()->dehydrated(false),
-   Select::make('status')->label('مرحلة المتابعة')->required()->options([
-    'new'=>'جديد','contacted'=>'تم التواصل','qualified'=>'مؤهل','booked'=>'تم الحجز','won'=>'تم البيع','lost'=>'مفقود'
-   ]),
-   Textarea::make('internal_notes')->label('ملاحظات داخلية')->maxLength(3000)->columnSpanFull()
+   Section::make('01 · المتابعة والملاحظات')->description('حدّث مرحلة الفرصة وملاحظات فريق المبيعات فقط.')->schema([
+    Select::make('status')->label('مرحلة المتابعة')->required()->options([
+     'new'=>'جديد','contacted'=>'تم التواصل','qualified'=>'مؤهل','booked'=>'تم الحجز','won'=>'تم البيع','lost'=>'مفقود'
+    ]),
+    Textarea::make('internal_notes')->label('ملاحظات داخلية')->maxLength(3000)->rows(4)->columnSpanFull(),
+   ])->columnSpanFull(),
+   Section::make('02 · بيانات التواصل')->description('البيانات الأصلية للطلب محفوظة للرجوع إليها ولا تُعدّل من هذه الشاشة.')->schema([
+    self::readOnly('id','رقم الطلب'),
+    self::readOnly('data.name','الاسم'),
+    self::readOnly('data.phone','الهاتف')->visible(fn(?Lead $record):bool=>$record?->segment()!=='agency'),
+    self::readOnly('data.email','البريد'),
+    self::readOnly('data.locale','لغة الطلب'),
+    self::readOnly('source','مصدر الاستقبال'),
+   ])->columns(2)->columnSpanFull(),
+   Section::make('03 · احتياجات العميل')->schema([
+    self::readOnly('data.requestedService','الخدمة المطلوبة'),
+    self::readOnly('data.businessType','النشاط'),
+    self::readOnly('data.budget','الميزانية'),
+    self::readOnly('data.startTime','موعد البدء'),
+    self::readOnly('data.currentLink','الموقع الحالي'),
+    self::readOnly('data.contentReady','جاهزية المحتوى'),
+    self::readOnly('data.preferredContact','وسيلة التواصل المفضلة'),
+    Textarea::make('data.description')->label('تفاصيل الطلب')->disabled()->dehydrated(false)->rows(6)->columnSpanFull(),
+   ])->columns(2)->columnSpanFull()->visible(fn(?Lead $record):bool=>$record?->segment()==='customer'),
+   Section::make('03 · طلب المسوق بالعمولة')->description('طلب مراجعة للتعاون؛ لا يعني القبول أو استحقاق عمولة.')->schema([
+    self::readOnly('data.preferredContact','وسيلة التواصل المفضلة'),
+    Textarea::make('data.description')->label('الخبرة والمنطقة وشبكة العلاقات')->disabled()->dehydrated(false)->rows(7)->columnSpanFull(),
+   ])->columns(2)->columnSpanFull()->visible(fn(?Lead $record):bool=>$record?->segment()==='referral'),
+   Section::make('03 · تفاصيل الوكالة')->schema([
+    self::readOnly('data.agency','اسم الوكالة'),
+    self::readOnly('data.website','موقع الوكالة'),
+    self::readOnly('data.need','الاحتياج التقني'),
+    self::readOnly('data.model','طريقة التعاقد'),
+    self::readOnly('data.timeline','موعد البدء'),
+    self::readOnly('data.preferredChannel','قناة التواصل المفضلة'),
+    Textarea::make('data.brief')->label('وصف الشراكة')->disabled()->dehydrated(false)->rows(6)->columnSpanFull(),
+   ])->columns(2)->columnSpanFull()->visible(fn(?Lead $record):bool=>$record?->segment()==='agency'),
+   Section::make('04 · مصدر الحملة')->description('بيانات الإسناد المرسلة مع الطلب، وليست إثباتًا لعملية بيع.')->schema([
+    self::readOnly('data.attribution.landingPage','صفحة الوصول'),
+    self::readOnly('data.attribution.utmSource','UTM Source'),
+    self::readOnly('data.attribution.utmMedium','UTM Medium'),
+    self::readOnly('data.attribution.utmCampaign','UTM Campaign'),
+    self::readOnly('data.attribution.utmContent','UTM Content'),
+    self::readOnly('data.attribution.utmTerm','UTM Term'),
+   ])->columns(2)->columnSpanFull(),
   ]);
+ }
+ private static function readOnly(string $path,string $label):TextInput {
+  return TextInput::make($path)->label($label)->disabled()->dehydrated(false)->placeholder("—");
  }
  public static function table(Table $table):Table {
   return $table->stackedOnMobile()->defaultSort('created_at','desc')->columns([

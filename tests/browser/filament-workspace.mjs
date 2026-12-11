@@ -59,7 +59,31 @@ try{
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Lead table page overflow");
    await page.waitForFunction(()=>Array.from(document.images).filter(img=>img.getClientRects().length&&getComputedStyle(img).visibility!=="hidden").every(img=>img.complete&&img.naturalWidth>0));
    await page.screenshot({path:out+"/referrals-"+width+".png",animations:"disabled",fullPage:true});
-   console.log("PASS genuine password + TOTP, dashboard and filtered referral queue "+width);
+   const editLink=page.locator('a[href*="/admin/leads/"][href$="/edit"]').first();
+   await editLink.click();
+   await page.waitForURL(u=>u.pathname.endsWith("/edit"));
+   await page.getByText("03 · طلب المسوق بالعمولة",{exact:true}).waitFor({state:"visible"});
+   assert.equal(await page.getByText("03 · تفاصيل الوكالة",{exact:true}).count(),0);
+   assert.equal(await page.getByText("03 · احتياجات العميل",{exact:true}).count(),0);
+   const attribution=page.locator('input').filter({visible:true});
+   assert.ok(await attribution.count()>0);
+   const originalName=page.getByRole("textbox",{name:"الاسم",exact:true});
+   assert.equal(await originalName.inputValue(),"Fixture Referral");
+   assert.equal(await originalName.isDisabled(),true);
+   const notes=page.getByRole("textbox",{name:"ملاحظات داخلية"});
+   assert.equal(await notes.isEditable(),true);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Lead detail overflow");
+   await page.screenshot({path:out+"/referral-detail-"+width+".png",animations:"disabled",fullPage:true});
+   await page.goto(base+"/admin/leads?filters%5Bkind%5D%5Bvalue%5D=agency");
+   await page.getByText("Fixture Agency",{exact:true}).waitFor({state:"visible"});
+   await page.locator('a[href*="/admin/leads/"][href$="/edit"]').first().click();
+   await page.getByText("03 · تفاصيل الوكالة",{exact:true}).waitFor({state:"visible"});
+   assert.equal(await page.getByRole("textbox",{name:"اسم الوكالة",exact:true}).inputValue(),"Fixture Studio");
+   assert.equal(await page.getByRole("textbox",{name:"UTM Campaign",exact:true}).inputValue(),"fixture-campaign");
+   assert.equal(await page.getByText("03 · طلب المسوق بالعمولة",{exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,"Agency detail overflow");
+   await page.screenshot({path:out+"/agency-detail-"+width+".png",animations:"disabled",fullPage:true});
+   console.log("PASS genuine password + TOTP, dashboard, filtered referral queue and segment-specific lead details "+width);
   }catch(error){await page.screenshot({path:out+'/failure-'+width+'.png',animations:'disabled'});console.error('Fixture failure',width,new URL(page.url()).pathname);throw error;}finally{await ctx.close();}
  }
 }finally{await browser.close();}
