@@ -12,5 +12,5 @@ foreach([320,390,768,1440] as $width){
  $user->saveAppAuthenticationSecret($secrets[$width]);
 }
 foreach([['contact','Fixture Customer','Website','qualified'],['contact','Fixture Referral',Lead::REFERRAL_SERVICE,'new'],['partner','Fixture Agency',null,'new']] as [$type,$name,$service,$status]){
- Lead::create(['id'=>'MV-'.Str::uuid(),'request_key'=>(string)Str::uuid(),'payload_hash'=>hash('sha256',$name),'lead_type'=>$type,'data'=>['locale'=>'ar','name'=>$name,'requestedService'=>$service],'source'=>'fixture','actor_hash'=>hash('sha256',$name),'status'=>$status]);
+ Lead::create(['id'=>'MV-'.Str::uuid(),'request_key'=>(string)Str::uuid(),'payload_hash'=>hash('sha256',$name),'lead_type'=>$type,'data'=>array_merge(['locale'=>'ar','name'=>$name,'requestedService'=>$service,'attribution'=>['utmSource'=>'qa-fixture','utmCampaign'=>'fixture-campaign']],$type==='partner'?['agency'=>'Fixture Studio','need'=>'Backend','model'=>'White label','timeline'=>'Next month','preferredChannel'=>'email','brief'=>'Synthetic agency collaboration fixture only.']:['phone'=>'0000000000','description'=>'Synthetic lead detail fixture only.','preferredContact'=>'WhatsApp']),'source'=>'fixture','actor_hash'=>hash('sha256',$name),'status'=>$status]);
 }
